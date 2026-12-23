@@ -1,0 +1,22 @@
+# Virtual environment & cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Data log runtime lokal (dibuat otomatis oleh server Flask)
+backend/audit_logs.json
+
+# File rahasia / environment
+.env
+.env.*
+
+# File sementara OS & log
+.DS_Store
+Thumbs.db
+*.log
+
+# Opsional: hapus tanda '#' jika konfigurasi VS Code tidak ingin dibagikan
+# .vscode/

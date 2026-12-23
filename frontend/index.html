@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WaterGuard AI — Screening Kualitas Air Multivariat (SDG 6)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./variables.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- ================= HEADER RAMPING & RESPONSIF ================= -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-drop" aria-hidden="true">💧</span>
+        <div class="brand-text">
+          <strong>WaterGuard <span class="accent-text">AI</span></strong>
+          <small class="hide-xs">SDG 6 • Screening Air</small>
+        </div>
+      </div>
+
+      <!-- Navigasi utama (Laptop & Tablet) -->
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <button type="button" class="main-nav-btn active" data-view="monitor" aria-current="page">
+          📊 <span>Monitor</span>
+        </button>
+        <button type="button" class="main-nav-btn" data-view="logs">
+          🗂️ <span>Riwayat</span>
+          <span class="nav-count" id="nav-log-count">0</span>
+        </button>
+        <button type="button" class="main-nav-btn" data-view="tools">
+          🧰 <span>Alat &amp; Info</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div id="api-status-pill" class="api-indicator" role="status" aria-live="polite" title="Status koneksi server AI Python">
+          <span class="status-dot"></span>
+          <span id="api-pill-label" class="hide-sm">Cek API...</span>
+        </div>
+        <button type="button" id="btn-audio-toggle" class="icon-btn" aria-label="Matikan atau nyalakan suara notifikasi" title="Suara notifikasi">
+          🔊
+        </button>
+        <button type="button" id="btn-theme-toggle" class="icon-btn theme-btn" aria-label="Ganti tema siang atau malam" title="Ganti Tema Siang/Malam">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Context bar tipis: info operator / titik / shift -->
+    <div class="context-bar">
+      <button type="button" id="btn-change-shift" class="context-chip" title="Klik untuk ganti operator, titik, atau shift">
+        <span class="ctx-item">👤 <strong id="ctx-operator">Budi Santoso</strong></span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span class="ctx-item">📍 <span id="ctx-point">Tandon Utama A</span></span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span class="ctx-item" id="ctx-shift">Shift Pagi</span>
+        <span class="edit-pill">Ubah ✎</span>
+      </button>
+    </div>
+
+    <main class="dashboard-container">
+      <!-- ================= TAB 1: MONITOR (LAYAR UTAMA BERSIH) ================= -->
+      <section id="view-monitor" class="view-pane active" aria-label="Monitor Kualitas Air">
+        <div class="main-grid">
+          <!-- INPUT 5 PARAMETER -->
+          <section class="card panel-input" aria-label="Input 5 Parameter Kualitas Air">
+            <div class="card-head">
+              <div>
+                <h2>Input 5 Parameter</h2>
+                <small class="muted-text">Sesuaikan slider atau ketik angka pembacaan</small>
+              </div>
+              <button type="button" id="btn-reset-normal" class="btn-3d btn-soft btn-sm" title="Isi angka normal ideal">
+                ↺ Normal
+              </button>
+            </div>
+
+            <div id="guardrail-banner" class="guardrail-banner hidden" role="alert"></div>
+
+            <form id="manual-form" novalidate>
+              <div id="param-inputs-grid" class="param-inputs-grid"></div>
+
+              <button type="submit" id="btn-submit-screen" class="btn-3d btn-primary btn-block btn-lg">
+                🔍 Cek Kualitas Air
+              </button>
+            </form>
+          </section>
+
+          <!-- HASIL SCREENING & SOP -->
+          <section id="panel-result" class="card panel-result" aria-label="Hasil Screening dan Panduan SOP">
+            <div class="card-head">
+              <h2>Hasil Screening &amp; SOP</h2>
+              <span id="engine-badge" class="engine-badge">Siap Screening</span>
+            </div>
+
+            <div id="status-banner" class="status-banner status-normal" role="status" aria-live="polite">
+              <div class="status-icon-wrap" id="status-icon" aria-hidden="true">✅</div>
+              <div class="status-copy">
+                <div class="status-label-row">
+                  <h3 id="status-title">NORMAL</h3>
+                  <span id="stuck-chip" class="stuck-chip hidden">⚠ Sensor Stuck</span>
+                </div>
+                <p id="status-subtitle">Lima parameter berada dalam pola wajar. Siap dijalankan.</p>
+              </div>
+            </div>
+
+            <div class="visual-split">
+              <div class="visual-box">
+                <div id="gauge-container" class="svg-slot"></div>
+              </div>
+              <div class="visual-box">
+                <div id="mini-station-container" class="svg-slot"></div>
+                <div class="station-caption">
+                  <span>Katup: <strong id="valve-state-label">TERBUKA</strong></span>
+                  <span class="sep" aria-hidden="true">•</span>
+                  <span id="station-point-label">Tandon Utama A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="attribution-box">
+              <div class="section-mini-head">
+                <h4>Parameter Pemicu Utama</h4>
+                <span id="trigger-summary-text" class="trigger-summary-text">Semua parameter wajar.</span>
+              </div>
+              <div id="attribution-bars" class="attribution-bars"></div>
+            </div>
+
+            <div class="sop-box" id="sop-box">
+              <h4 id="sop-headline">Operasi Normal — Lanjutkan Distribusi</h4>
+              <ol id="sop-steps" class="sop-steps"></ol>
+            </div>
+
+            <div class="hitl-box">
+              <div class="hitl-head">
+                <h4>Konfirmasi Operator</h4>
+                <span class="hitl-tag">Wajib Log</span>
+              </div>
+              <div class="hitl-grid">
+                <div class="field-group">
+                  <label for="operator-action-select">Tindakan / Keputusan</label>
+                  <select id="operator-action-select">
+                    <option value="Operasi dilanjutkan">Operasi dilanjutkan (Katup Terbuka)</option>
+                    <option value="Backwash & pantau ulang 15–30 menit">Backwash &amp; pantau ulang 15–30 menit</option>
+                    <option value="Katup ditahan — verifikasi lapangan">Katup ditahan — verifikasi lapangan</option>
+                    <option value="Eskalasi supervisor & uji lab">Eskalasi supervisor &amp; uji lab</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="operator-note">Catatan Lapangan</label>
+                  <input
+                    type="text"
+                    id="operator-note"
+                    placeholder="Contoh: Filter keruh, katup ditahan..."
+                  />
+                </div>
+              </div>
+              <button type="button" id="btn-confirm-log" class="btn-3d btn-emerald btn-block btn-lg">
+                ✓ Sudah Dicek Operator (Simpan Log)
+              </button>
+            </div>
+
+            <p class="disclaimer-note">
+              ⓘ Alat bantu deteksi dini — <strong>bukan pengganti uji laboratorium resmi</strong> untuk klaim air layak minum.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: RIWAYAT LOG & AUDIT TRAIL ================= -->
+      <section id="view-logs" class="view-pane" aria-label="Riwayat Log dan Audit Trail">
+        <div class="card">
+          <div class="card-head wrap-head">
+            <div>
+              <h2>Riwayat Log &amp; Audit Trail</h2>
+              <small class="muted-text">Tersimpan di browser (localStorage) &amp; sinkron ke server saat online.</small>
+            </div>
+            <div class="log-actions">
+              <button type="button" id="btn-export-csv" class="btn-3d btn-soft">⬇ Export CSV</button>
+              <button type="button" id="btn-clear-logs" class="btn-3d btn-soft">🗑 Reset Log</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-card kpi-blue"><span>Total Cek</span><strong id="kpi-total">0</strong></div>
+            <div class="kpi-card kpi-green"><span>Normal</span><strong id="kpi-normal">0</strong></div>
+            <div class="kpi-card kpi-amber"><span>Perlu Cek</span><strong id="kpi-alert">0</strong></div>
+            <div class="kpi-card kpi-red"><span>Katup Ditahan</span><strong id="kpi-held">0</strong></div>
+          </div>
+
+          <div class="sparkline-wrap">
+            <div class="section-mini-head">
+              <h4>Tren Skor Anomali Terbaru</h4>
+              <span class="legend-inline">
+                <span><i class="dot-leg green"></i> Aman (&lt;0.45)</span>
+                <span><i class="dot-leg amber"></i> Sedang (≥0.45)</span>
+                <span><i class="dot-leg red"></i> Kritis (≥0.70)</span>
+              </span>
+            </div>
+            <div id="sparkline-container"></div>
+          </div>
+
+          <div class="filter-bar">
+            <select id="filter-status" aria-label="Filter status">
+              <option value="ALL">Semua Status</option>
+              <option value="NORMAL">NORMAL</option>
+              <option value="PERLU CEK (SEDANG)">PERLU CEK (SEDANG)</option>
+              <option value="PERLU CEK (KRITIS)">PERLU CEK (KRITIS)</option>
+            </select>
+            <select id="filter-point" aria-label="Filter titik">
+              <option value="ALL">Semua Titik</option>
+              <option value="Tandon Utama A">Tandon Utama A</option>
+              <option value="Tandon Distribusi B">Tandon Distribusi B</option>
+              <option value="Pompa Intake 1">Pompa Intake 1</option>
+              <option value="Reservoir Timur">Reservoir Timur</option>
+            </select>
+            <input type="search" id="filter-search" placeholder="Cari pemicu, operator, catatan..." />
+          </div>
+
+          <div class="table-scroll cards-on-mobile">
+            <table class="data-table responsive-cards" id="audit-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Titik / Shift</th>
+                  <th>Mesin</th>
+                  <th>Status</th>
+                  <th>Skor</th>
+                  <th>Pemicu Utama</th>
+                  <th>Tindakan Operator</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: ALAT & INFO (SEKUNDER / DEMO / TEKNIS) ================= -->
+      <section id="view-tools" class="view-pane" aria-label="Alat Uji, Integrasi IoT, dan Informasi Model">
+        <div class="card">
+          <div class="card-head wrap-head">
+            <div>
+              <h2>Alat Uji &amp; Info Teknis</h2>
+              <small class="muted-text">Fitur simulasi, batch CSV, integrasi ESP32, dan metrik evaluasi model AI.</small>
+            </div>
+          </div>
+
+          <div class="subtab-bar" role="tablist" aria-label="Menu Alat dan Info">
+            <button type="button" class="subtab-btn active" data-subtab="simulator" role="tab">🎮 Simulator</button>
+            <button type="button" class="subtab-btn" data-subtab="csv" role="tab">📂 Upload CSV</button>
+            <button type="button" class="subtab-btn" data-subtab="iot" role="tab">📡 ESP32 IoT</button>
+            <button type="button" class="subtab-btn" data-subtab="model" role="tab">🧠 Info Model</button>
+          </div>
+
+          <!-- SUB-TAB: SIMULATOR -->
+          <div id="subtab-simulator" class="subtab-pane active">
+            <div class="tool-split">
+              <div>
+                <p class="tab-desc">
+                  Putar skenario uji siap pakai untuk demo normal, anomali multivariat halus, guardrail input mustahil, dan sensor stuck.
+                </p>
+                <div id="scenario-list" class="scenario-list"></div>
+                <div class="auto-replay-box">
+                  <button type="button" id="btn-auto-replay" class="btn-3d btn-indigo btn-block">
+                    ▶ Putar Skenario Otomatis
+                  </button>
+                  <button type="button" id="btn-reset-stuck" class="btn-3d btn-soft">
+                    Reset Buffer Stuck
+                  </button>
+                </div>
+              </div>
+
+              <div class="sim-side">
+                <!-- Hasil pembanding AI vs Rule-Based khusus mode uji -->
+                <div id="sim-result-card" class="sim-result-card">
+                  <div class="sim-res-head">
+                    <h4>Pratinjau Perbandingan Mesin</h4>
+                    <span id="sim-res-badge" class="ai-advantage-chip hidden">✨ Tertangkap Khusus AI</span>
+                  </div>
+                  <div id="sim-res-status" class="sim-res-status">Pilih salah satu skenario untuk melihat perbandingan AI vs Rule-Based.</div>
+                  <div class="sim-cmp-grid">
+                    <div class="sim-cmp-box">
+                      <span>Isolation Forest (AI)</span>
+                      <strong id="sim-res-ai">-</strong>
+                    </div>
+                    <div class="sim-cmp-box">
+                      <span>Rule-Based (Fallback)</span>
+                      <strong id="sim-res-rb">-</strong>
+                    </div>
+                  </div>
+                  <p id="sim-res-note" class="muted-text sim-res-note"></p>
+                  <button type="button" id="btn-open-monitor" class="btn-3d btn-primary btn-block">
+                    Lihat Hasil Lengkap di Monitor →
+                  </button>
+                </div>
+
+                <!-- Pengaturan uji fallback (dipindah dari header) -->
+                <div class="engine-mode-box">
+                  <div>
+                    <strong>Mode Mesin Screening</strong>
+                    <small id="fallback-sim-status" class="muted-text">Mengecek koneksi backend...</small>
+                  </div>
+                  <button type="button" id="btn-fallback-sim" class="btn-3d btn-soft btn-sm">
+                    Cek Ulang API
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB: CSV -->
+          <div id="subtab-csv" class="subtab-pane">
+            <div id="csv-dropzone" class="dropzone">
+              <div class="dropzone-icon" aria-hidden="true">📊</div>
+              <p><strong>Tarik file CSV ke sini</strong> atau klik untuk memilih file</p>
+              <small>Kolom wajib: <code>ph, turbidity, conductivity, do, temperature</code> (opsional: <code>timestamp, point</code>)</small>
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+              <div class="dropzone-btns">
+                <button type="button" id="btn-pick-csv" class="btn-3d btn-primary">Pilih File CSV</button>
+                <button type="button" id="btn-download-sample-csv" class="btn-3d btn-soft">⬇ Contoh CSV</button>
+              </div>
+            </div>
+
+            <div id="csv-preview-wrap" class="csv-preview-wrap hidden">
+              <div class="csv-preview-head">
+                <span id="csv-row-count">0 baris siap diuji</span>
+                <button type="button" id="btn-screen-csv" class="btn-3d btn-emerald">▶ Screen Semua Baris</button>
+              </div>
+              <div class="table-scroll mini-scroll">
+                <table class="data-table compact" id="csv-preview-table">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB: ESP32 IOT -->
+          <div id="subtab-iot" class="subtab-pane">
+            <div class="iot-endpoint-box">
+              <span class="http-badge">POST</span>
+              <code id="iot-endpoint-url">http://localhost:5000/api/iot/ingest</code>
+            </div>
+            <p class="tab-desc">
+              Perangkat ESP32 mengirim pembacaan JSON langsung ke endpoint ini. Pratinjau otomatis mengikuti nilai 5 parameter di tab <strong>Monitor</strong>:
+            </p>
+            <pre id="iot-json-preview" class="code-box"></pre>
+            <div class="form-action-row">
+              <button type="button" id="btn-simulate-iot" class="btn-3d btn-primary btn-block">
+                📡 Simulasi Kirim Payload ESP32
+              </button>
+              <button type="button" id="btn-copy-iot" class="btn-3d btn-soft">📋 Salin JSON</button>
+            </div>
+          </div>
+
+          <!-- SUB-TAB: INFO MODEL -->
+          <div id="subtab-model" class="subtab-pane">
+            <div class="pipeline-grid">
+              <div class="pipe-step step-1">
+                <span class="step-num">01</span>
+                <h4>Ingest &amp; Validasi Fisik</h4>
+                <p>Terima 5 parameter, cek format, satuan, dan blokir angka kosong atau mustahil.</p>
+              </div>
+              <div class="pipe-step step-2">
+                <span class="step-num">02</span>
+                <h4>Preprocessing &amp; Stuck</h4>
+                <p>Normalisasi skala (StandardScaler) dan tandai pembacaan datar identik berulang.</p>
+              </div>
+              <div class="pipe-step step-3">
+                <span class="step-num">03</span>
+                <h4>Anomaly Detection</h4>
+                <p>Isolation Forest menghitung skor multivariat; fallback ke Rule-Based saat offline.</p>
+              </div>
+              <div class="pipe-step step-4">
+                <span class="step-num">04</span>
+                <h4>Atribusi &amp; SOP</h4>
+                <p>Hitung kontribusi tiap parameter, beri panduan SOP, dan wajib konfirmasi manusia.</p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table metrics-table">
+                <thead>
+                  <tr>
+                    <th>Model / Pendekatan</th>
+                    <th>PR-AUC</th>
+                    <th>F1-Score</th>
+                    <th>False Alarm Rate</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics-tbody"></tbody>
+              </table>
+            </div>
+            <p id="metrics-note" class="muted-text metrics-note"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= NAVIGASI BAWAH (KHUSUS HP / THUMB-ZONE) ================= -->
+  <nav class="mob-nav" aria-label="Navigasi Bawah">
+    <button type="button" class="mob-nav-btn active" data-view="monitor" aria-current="page">
+      <span class="mob-ico" aria-hidden="true">📊</span>
+      <span>Monitor</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-view="logs">
+      <span class="mob-ico" aria-hidden="true">🗂️</span>
+      <span>Riwayat</span>
+      <span class="mob-badge" id="mob-log-count">0</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-view="tools">
+      <span class="mob-ico" aria-hidden="true">🧰</span>
+      <span>Alat &amp; Info</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODAL GANTI OPERATOR / TITIK / SHIFT ================= -->
+  <div id="shift-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shift-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="shift-modal-title">Pengaturan Shift &amp; Titik</h3>
+          <small class="muted-text">Identitas ini dicatat otomatis pada setiap log verifikasi.</small>
+        </div>
+        <button type="button" id="btn-close-shift-modal" class="icon-btn" aria-label="Tutup dialog">✕</button>
+      </div>
+
+      <form id="checkin-form" class="checkin-form">
+        <div class="field-group">
+          <label for="checkin-operator">Nama Operator</label>
+          <input type="text" id="checkin-operator" value="Budi Santoso" placeholder="Contoh: Budi Santoso" required />
+        </div>
+
+        <div class="field-group">
+          <label for="checkin-point">Titik Pemantauan</label>
+          <select id="checkin-point">
+            <option value="Tandon Utama A">Tandon Utama A</option>
+            <option value="Tandon Distribusi B">Tandon Distribusi B</option>
+            <option value="Pompa Intake 1">Pompa Intake 1</option>
+            <option value="Reservoir Timur">Reservoir Timur</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Shift Kerja</label>
+          <div class="shift-pills" role="radiogroup" aria-label="Pilih Shift">
+            <button type="button" class="shift-pill active" data-shift="Pagi">🌅 Pagi</button>
+            <button type="button" class="shift-pill" data-shift="Sore">🌇 Sore</button>
+            <button type="button" class="shift-pill" data-shift="Malam">🌙 Malam</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-3d btn-primary btn-block btn-lg">
+          Simpan Perubahan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (urutan penting) -->
+  <script src="./config.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./visuals.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

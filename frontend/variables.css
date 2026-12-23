@@ -1,0 +1,83 @@
+:root {
+  /* Tipografi */
+  --font-display: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Tema Siang: Vibrant Cozy Hydro Garden */
+  --bg-page: #E8F7FC;
+  --bg-pattern: radial-gradient(circle at 12% 10%, #FEF3C7 0%, transparent 32%),
+                radial-gradient(circle at 88% 12%, #BAE6FD 0%, transparent 36%),
+                radial-gradient(circle at 50% 95%, #DCFCE7 0%, transparent 45%);
+  --surface: #FFFDF8;
+  --surface-alt: #F0F9FF;
+  --surface-soft: #F8FAFC;
+  --border: #CBE4EF;
+  --border-strong: #93C5FD;
+  --text-main: #13314A;
+  --text-muted: #51718A;
+
+  /* Identitas Warna 5 Parameter */
+  --ph-color: #06B6D4;
+  --ph-bg: #ECFEFF;
+  --turb-color: #F59E0B;
+  --turb-bg: #FFFBEB;
+  --cond-color: #6366F1;
+  --cond-bg: #EEF2FF;
+  --do-color: #10B981;
+  --do-bg: #ECFDF5;
+  --temp-color: #F43F5E;
+  --temp-bg: #FFF1F2;
+
+  /* Warna Status SOP */
+  --ok-color: #059669;
+  --ok-bg: #D1FAE5;
+  --ok-border: #34D399;
+  --warn-color: #B45309;
+  --warn-bg: #FEF3C7;
+  --warn-border: #FBBF24;
+  --crit-color: #BE123C;
+  --crit-bg: #FFE4E6;
+  --crit-border: #FB7185;
+
+  /* Bayangan 3D Taktil & Sudut */
+  --shadow-card: 0 10px 26px rgba(14, 116, 144, 0.11), 0 4px 0 #CFE6F0;
+  --shadow-soft: 0 4px 12px rgba(14, 116, 144, 0.08);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+/* Tema Malam: Deep Aqua Twilight */
+html[data-theme="dark"] {
+  --bg-page: #071525;
+  --bg-pattern: radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.16) 0%, transparent 35%),
+                radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.15) 0%, transparent 38%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12) 0%, transparent 45%);
+  --surface: #10243B;
+  --surface-alt: #15304E;
+  --surface-soft: #0C1C30;
+  --border: #23496D;
+  --border-strong: #38BDF8;
+  --text-main: #E6F4FA;
+  --text-muted: #93B8D1;
+
+  --ph-bg: rgba(6, 182, 212, 0.15);
+  --turb-bg: rgba(245, 158, 11, 0.15);
+  --cond-bg: rgba(99, 102, 241, 0.16);
+  --do-bg: rgba(16, 185, 129, 0.15);
+  --temp-bg: rgba(244, 63, 94, 0.15);
+
+  --ok-color: #6EE7B7;
+  --ok-bg: rgba(16, 185, 129, 0.18);
+  --ok-border: #10B981;
+  --warn-color: #FCD34D;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --warn-border: #F59E0B;
+  --crit-color: #FDA4AF;
+  --crit-bg: rgba(244, 63, 94, 0.22);
+  --crit-border: #F43F5E;
+
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36), 0 4px 0 #091829;
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
